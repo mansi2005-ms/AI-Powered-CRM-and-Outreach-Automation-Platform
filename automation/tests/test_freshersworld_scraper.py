@@ -1,0 +1,35 @@
+from pathlib import Path
+
+from automation.scrapers.sources.freshersworld import FreshersworldScraper
+
+
+def test_freshersworld_scraper_parses_fixture():
+    fixture_path = (
+        Path(__file__).parent
+        / "fixtures"
+        / "freshersworld_sample.html"
+    )
+
+    html = fixture_path.read_text(encoding="utf-8")
+
+    scraper = FreshersworldScraper(
+        source_id="freshersworld",
+        base_url="https://www.freshersworld.com",
+    )
+
+    jobs = scraper.parse(html)
+
+    assert len(jobs) == 2
+
+    first_job = jobs[0]
+
+    assert first_job["organization_name"] == "ABC Technologies"
+    assert first_job["title"] == "Python Developer Intern"
+    assert first_job["experience_min"] == 0
+    assert first_job["experience_max"] == 0
+    assert first_job["salary_text"] == "₹15,000 per month"
+    assert first_job["location"] == "Hyderabad"
+    assert first_job["source_name"] == "freshersworld"
+    assert first_job["source_url"].endswith(
+        "/job/python-developer-intern"
+    )
