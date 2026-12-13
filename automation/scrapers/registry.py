@@ -52,6 +52,8 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "hackathons": None,    # BE-30
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
+    "wellfound": None,     # BE-67
+
 }
 
 
@@ -392,3 +394,8 @@ def run_scraper(
     )
     instance = scraper_cls(source_id=key, base_url=base_url)
     return instance.run()
+
+# BE-67: Register Wellfound scraper
+from automation.scrapers.sources.wellfound import WellfoundScraper
+
+register_scraper("wellfound", WellfoundScraper)

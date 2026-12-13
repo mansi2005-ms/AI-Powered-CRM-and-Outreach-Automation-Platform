@@ -61,13 +61,14 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("internshala", "Internshala",                 "https://internshala.com",             True, "healthy"),
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
+    ("wellfound",   "Wellfound",                   "https://wellfound.com",               True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
 ]
 
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
-    "shine", "hackathons", "college_tpo", "startups",
+    "shine", "hackathons", "college_tpo", "startups","wellfound",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -282,13 +283,19 @@ class TestGetScraperClassWithSeedData:
 
     def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
         """
-        All 7 enabled seed sources pass the DB gate and reach
-        NotImplementedError (because no scraper class is registered yet).
+        All enabled sources pass the DB gate.
+        Wellfound returns its registered scraper class.
+        Other unimplemented sources raise NotImplementedError.
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
             conn = _seed_conn()
-            with pytest.raises(NotImplementedError, match="not been implemented yet"):
-                get_scraper_class(source_id, conn=conn)
+
+            if source_id == "wellfound":
+                scraper_class = get_scraper_class(source_id, conn=conn)
+                assert scraper_class.__name__ == "WellfoundScraper"
+            else:
+                with pytest.raises(NotImplementedError, match="not been implemented yet"):
+                    get_scraper_class(source_id, conn=conn)
 
     def test_disabled_seed_source_rejected_at_db_gate(self):
         """
